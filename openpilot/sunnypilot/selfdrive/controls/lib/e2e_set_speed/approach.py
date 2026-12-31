@@ -42,8 +42,9 @@ def approach_ceiling(v_ego: float, personality: int) -> float:
   return float(np.interp(v_ego, APPROACH_BP, APPROACH_V) + APPROACH_PERSONALITY_OFFSET[personality])
 
 
-def approach_accel(v_ego: float, v_target: float, personality: int) -> float:
-  """Max floor accel while closing on v_target; the (negative) gap at or above it."""
+def approach_accel(v_ego: float, v_target: float, personality: int, jerk_x: float = 1.) -> float:
+  """Max floor accel while closing on v_target; the (negative) gap at or above it. jerk_x scales the
+  approach jerk (catch_up)."""
   gap = v_target - v_ego
-  jerk = float(np.interp(v_ego, APPROACH_JERK_BP, APPROACH_JERK_V))
+  jerk = jerk_x * float(np.interp(v_ego, APPROACH_JERK_BP, APPROACH_JERK_V))
   return min(math.sqrt(2. * jerk * max(gap, 0.)), gap, approach_ceiling(v_ego, personality))

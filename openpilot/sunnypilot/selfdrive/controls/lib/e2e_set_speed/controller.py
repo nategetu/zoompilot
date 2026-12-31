@@ -42,6 +42,7 @@ from openpilot.common.params import Params
 from openpilot.common.realtime import DT_MDL
 from openpilot.selfdrive.modeld.constants import ModelConstants
 from openpilot.sunnypilot import PARAMS_UPDATE_PERIOD
+from openpilot.sunnypilot.selfdrive.controls.lib.e2e_set_speed.catch_up import CATCH_UP_RISE_JERK
 
 Inhibit = custom.LongitudinalPlanZP.E2ESetSpeed.Inhibit
 LaneChangeState = log.LaneChangeState
@@ -153,10 +154,11 @@ class E2ESetSpeedController:
     msg.inhibit = self.inhibit
 
   def update(self, sm: messaging.SubMaster, a_model: float, a_chill: float, is_e2e: bool, reset_state: bool,
-             steer_lat_accel: float = 0.) -> float:
+             steer_lat_accel: float = 0., catch_up: float = 0.) -> float:
     """Return the e2e candidate; a_model unchanged whenever the feature is off or idle.
     a_chill: the floor, the lower of the planner's lead MPC and cruise candidates and the approach pace.
-    steer_lat_accel: lateral acceleration from the measured steering angle."""
+    steer_lat_accel: lateral acceleration from the measured steering angle.
+    catch_up: 0..1, well behind a lead on Aggressive (catch_up.py): the candidate rises faster."""
     if not self._refreshed:
       self.refresh()
     self._refreshed = False
@@ -209,6 +211,7 @@ class E2ESetSpeedController:
     # The candidate, not the lift, is what rises on the jerk: the lift is free to take up the
     # model's wander under a steady candidate, and gives way as the model's own acceleration rises.
     rise_jerk = float(np.interp(self.launch, [0., 1.], [RISE_JERK, LAUNCH_RISE_JERK]))
+    rise_jerk = max(rise_jerk, float(np.interp(catch_up, [0., 1.], [RISE_JERK, CATCH_UP_RISE_JERK])))
     rise = max(self.e2e + rise_jerk * self.dt - a_model, 0.)
     # Normally the lift eases off at LIFT_FALL. When the model starts to brake the gain drops, and
     # the lift may drop with it in one frame, so at gain 0 the model's braking is not delayed.
