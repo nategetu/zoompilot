@@ -33,6 +33,7 @@ from openpilot.sunnypilot.selfdrive.controls.lib.speed_limit.speed_limit_resolve
 from openpilot.sunnypilot.selfdrive.controls.lib.radar_stop import RadarStopBonus, stock_stop_bonus
 from openpilot.sunnypilot.selfdrive.controls.lib.roll_in import RollIn
 from openpilot.sunnypilot.selfdrive.controls.lib.stock_gap import StockGap
+from openpilot.sunnypilot.selfdrive.controls.lib.stop_finish import StopFinish
 from openpilot.sunnypilot.selfdrive.controls.lib.stop_hold import StopHold
 from openpilot.sunnypilot.selfdrive.selfdrived.events import EventsSP
 from openpilot.sunnypilot.models.helpers import get_active_bundle
@@ -80,6 +81,7 @@ class LongitudinalPlannerSP:
     # the room needs the radar's own tracks: on the Mazda that is the radar race, the teardown has none
     self.radar_stop = RadarStopBonus(stock_stop_bonus(CP.brand) if self.openpilot_longitudinal and not CP.radarUnavailable else 0.0)
     self.stock_gap = StockGap(CP.brand)
+    self.stop_finish = StopFinish()
     self.roll_in = RollIn()
 
     self.output_v_target = 0.
@@ -201,6 +203,11 @@ class LongitudinalPlannerSP:
     a_e2e = self.e2e_set_speed.update(sm, a_model, a_chill, is_e2e, reset_state, steer_lat_accel, catch_up)
     if not is_e2e:
       return ACCEL_MAX, False
+    # a stop the model plans with no car ahead: see it through the creep
+    CS = sm['carState']
+    finish_stop = self.stop_finish.update(CS.vEgo, sm['radarState'].leadOne, sm['modelV2'], a_model,
+                                          not (reset_state or CS.gasPressed or CS.brakePressed))
+    should_stop_model = should_stop_model or finish_stop
     # the last metres behind a stopped lead with room earned belong to the lead MPC (roll_in). The room is
     # this frame's: the host steps radar_stop before it builds the e2e candidate
     return self.roll_in.update(self.v_ego, sm['radarState'].leadOne, self.radar_stop.agreed[0], float(self.radar_stop.bonus[0]),
