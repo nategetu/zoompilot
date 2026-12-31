@@ -311,7 +311,7 @@ sections:
   - key: CurveSpeedProfile
     widget: multiple_button
     title: Curve Speed
-    description: How fast Slow for Curves takes turns. Gentle slows more, Sporty slows less.
+    description: How fast Slow for Curves takes turns. Gentle slows more, Sporty slows less, Faster least.
     # values are the index into curve_speed_profile.SCALES
     options:
     - value: 0
@@ -320,6 +320,8 @@ sections:
       label: Normal
     - value: 2
       label: Sporty
+    - value: 3
+      label: Faster
     visibility:
     - type: any
       conditions:

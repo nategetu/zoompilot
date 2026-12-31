@@ -1635,5 +1635,8 @@ class TestCurveSpeed:
       toggle._handle_mouse_release(None)
       assert params.get("CurveSpeedProfile") == 2
       assert toggle.value == "sporty"
+      toggle._handle_mouse_release(None)
+      assert params.get("CurveSpeedProfile") == 3
+      assert toggle.value == "faster"
     finally:
       params.remove("CurveSpeedProfile")

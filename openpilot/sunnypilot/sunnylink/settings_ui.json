@@ -1280,7 +1280,7 @@
               "key": "CurveSpeedProfile",
               "widget": "multiple_button",
               "title": "Curve Speed",
-              "description": "How fast Slow for Curves takes turns. Gentle slows more, Sporty slows less.",
+              "description": "How fast Slow for Curves takes turns. Gentle slows more, Sporty slows less, Faster least.",
               "options": [
                 {
                   "value": 0,
@@ -1293,6 +1293,10 @@
                 {
                   "value": 2,
                   "label": "Sporty"
+                },
+                {
+                  "value": 3,
+                  "label": "Faster"
                 }
               ],
               "visibility": [

@@ -25,7 +25,7 @@ from openpilot.sunnypilot.selfdrive.controls.lib.smart_cruise_control.zoompilot 
 from openpilot.sunnypilot.selfdrive.controls.lib.smart_cruise_control.zoompilot import vision_controller as zp_vision
 from openpilot.sunnypilot.selfdrive.controls.lib.smart_cruise_control.zoompilot.tests.vision_harness import car_state, make_cp, model_for_road, vehicle_params
 
-GENTLE, NORMAL, SPORTY = 0, 1, 2
+GENTLE, NORMAL, SPORTY, FASTER = 0, 1, 2, 3
 KAPPAS = np.linspace(0.0005, 0.03, 200)
 TARGETS = [{"velocity": 20.0, "latitude": 1.0, "longitude": 2.0}, {"velocity": 13.3, "latitude": 1.1, "longitude": 2.1}]
 
@@ -48,7 +48,7 @@ def sm_for(v, kappa):
 
 
 class TestReadScale:
-  @pytest.mark.parametrize(("stored", "scale"), [(GENTLE, 0.85), (NORMAL, 1.0), (SPORTY, 1.1), (-3, 0.85), (9, 1.1)])
+  @pytest.mark.parametrize(("stored", "scale"), [(GENTLE, 0.85), (NORMAL, 1.0), (SPORTY, 1.1), (FASTER, 1.34), (-3, 0.85), (9, 1.34)])
   def test_stored_value_picks_the_scale(self, params, stored, scale):
     params.put("CurveSpeedProfile", stored, block=True)
     assert profile.read_scale(params) == scale
@@ -72,12 +72,14 @@ class TestMazdaTable:
       assert float(zp_vision.curve_speed(kappa, zp_vision.curve_table(scale))) == pytest.approx(v)
 
   def test_profiles_order(self):
-    gentle, normal, sporty = (zp_vision.curve_speed(KAPPAS, zp_vision.curve_table(s)) for s in profile.SCALES)
-    assert np.all(gentle < normal) and np.all(normal < sporty)
+    gentle, normal, sporty, faster = (zp_vision.curve_speed(KAPPAS, zp_vision.curve_table(s)) for s in profile.SCALES)
+    assert np.all(gentle < normal) and np.all(normal < sporty) and np.all(sporty < faster)
+    # planned lateral acceleration stays under what lateral control is held to
+    assert np.max(faster ** 2 * KAPPAS) < 3.
 
 
 class TestVisionControllers:
-  @pytest.mark.parametrize("stored", [GENTLE, NORMAL, SPORTY])
+  @pytest.mark.parametrize("stored", [GENTLE, NORMAL, SPORTY, FASTER])
   def test_mazda_near_field_follows_the_profile(self, params, stored):
     params.put("CurveSpeedProfile", stored, block=True)
     scc = zp_vision.SmartCruiseControlVision(make_cp())
@@ -87,7 +89,7 @@ class TestVisionControllers:
     # the model arrays are float32
     assert scc.v_near_min == pytest.approx(float(zp_vision.curve_speed(kappa, zp_vision.curve_table(profile.SCALES[stored]))), rel=1e-6)
 
-  @pytest.mark.parametrize("stored", [GENTLE, NORMAL, SPORTY])
+  @pytest.mark.parametrize("stored", [GENTLE, NORMAL, SPORTY, FASTER])
   def test_sunnypilot_ceiling_scales(self, params, stored):
     params.put("CurveSpeedProfile", stored, block=True)
     scaled, plain = profile.SmartCruiseControlVision(), sp_vision.SmartCruiseControlVision()
@@ -115,7 +117,7 @@ class TestVisionControllers:
 
 class TestMapControllers:
   @pytest.mark.parametrize("make", [profile.SmartCruiseControlMap, lambda: zp_map.SmartCruiseControlMap(make_cp())])
-  @pytest.mark.parametrize("stored", [GENTLE, NORMAL, SPORTY])
+  @pytest.mark.parametrize("stored", [GENTLE, NORMAL, SPORTY, FASTER])
   def test_targets_scale_by_the_root(self, params, make, stored):
     params.put("CurveSpeedProfile", stored, block=True)
     scc = make()

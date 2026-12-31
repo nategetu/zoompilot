@@ -318,7 +318,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"TorqueParamsOverrideLatAccelFactor", {PERSISTENT | BACKUP, FLOAT, "2.5"}},
 
     // --- zoompilot params --- //
-    {"CurveSpeedProfile", {PERSISTENT | BACKUP, INT, "1"}},  // curve planners' lateral ceiling: 0 Gentle, 1 Normal, 2 Sporty (curve_speed_profile.py)
+    {"CurveSpeedProfile", {PERSISTENT | BACKUP, INT, "1"}},  // curve planners' lateral ceiling: 0 Gentle, 1 Normal, 2 Sporty, 3 Faster (curve_speed_profile.py)
     {"ExperimentalModeSetSpeed", {PERSISTENT | BACKUP, BOOL, "1"}},
     // Mazda EPS flashing from the developer page (sunnypilot/system/eps_flash): the page's command, epsflashd's
     // status, a session running (pandad: ELM327 offroad; hardwared: no onroad), and the angle-mode lockout that

@@ -17,8 +17,9 @@ from openpilot.sunnypilot.selfdrive.controls.lib.smart_cruise_control.map_contro
 from openpilot.sunnypilot.selfdrive.controls.lib.smart_cruise_control.vision_controller import SmartCruiseControlVision as SPVision
 
 PARAM = "CurveSpeedProfile"
-# lateral-acceleration ceiling scale by stored value: Gentle, Normal, Sporty
-SCALES = (0.85, 1.0, 1.1)
+# lateral-acceleration ceiling scale by stored value: Gentle, Normal, Sporty, Faster. Faster plans
+# 2.8 m/s2 after the planning margin, under the 3 m/s2 lateral control is held to
+SCALES = (0.85, 1.0, 1.1, 1.34)
 NORMAL = 1
 
 

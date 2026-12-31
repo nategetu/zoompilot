@@ -66,9 +66,9 @@ class CruiseLayoutMici(NavScroller):
                                            description=tr("Slows for curves in map data, then resumes your set speed.\n" +
                                                           "Download maps in sunnylink first."))
     # stored value is the index into curve_speed_profile.SCALES
-    self._curve_speed = BigMultiParamToggleSP(tr("curve speed"), "CurveSpeedProfile", [tr("gentle"), tr("normal"), tr("sporty")],
+    self._curve_speed = BigMultiParamToggleSP(tr("curve speed"), "CurveSpeedProfile", [tr("gentle"), tr("normal"), tr("sporty"), tr("faster")],
                                               description=tr("How fast slow for curves takes turns.\n" +
-                                                             "Gentle slows more. Sporty slows less."))
+                                                             "Gentle slows more. Sporty slows less, faster least."))
     self._custom_acc_btn = BigButtonSP(tr("custom increments"))
     self._speed_limit_btn = BigButtonSP(tr("speed limit"))
 

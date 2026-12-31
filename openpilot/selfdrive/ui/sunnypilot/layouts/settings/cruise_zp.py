@@ -17,10 +17,10 @@ class CurveSpeed:
     # stored value is the index into curve_speed_profile.SCALES
     self.item = multiple_button_item_sp(
       title=lambda: tr("Curve Speed"),
-      description=lambda: tr("How fast Slow for Curves takes turns. Gentle slows more, Sporty slows less."),
-      buttons=[lambda: tr("Gentle"), lambda: tr("Normal"), lambda: tr("Sporty")],
+      description=lambda: tr("How fast Slow for Curves takes turns. Gentle slows more, Sporty slows less, Faster least."),
+      buttons=[lambda: tr("Gentle"), lambda: tr("Normal"), lambda: tr("Sporty"), lambda: tr("Faster")],
       param="CurveSpeedProfile",
-      button_width=280,
+      button_width=230,
       inline=False)
 
   def update_state(self, cruise_available: bool):
