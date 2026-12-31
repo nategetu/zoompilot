@@ -209,7 +209,8 @@ class CruiseArbiter:
         if self.state_prev_frame in ACTIVE_STATES:
           # A press dismisses an active session. Re-anchor openpilot-owned setpoints to the
           # active cap before applying the press; ICBM platforms adopt the ECU's result.
-          if self.op_owns_setpoint and self.v_cap < V_CRUISE_UNSET:
+          # no limit: it expired this frame, v_cap is last frame's and the target reads 0
+          if self.op_owns_setpoint and self._has_limit and self.v_cap < V_CRUISE_UNSET:
             v_cruise_kph = min(v_cruise_kph, self.target_kph)
             self.adopted_this_frame = True
             self._press[btn] = _Press(_PRESS_NORMAL)
@@ -245,8 +246,8 @@ class CruiseArbiter:
     return v_cruise_kph
 
   def _resolve_prompt_press(self, button: int, press: _Press, v_cruise_kph: float) -> float:
-    if self.state != SessionState.preActive:
-      # Treat an in-flight press as normal if another event resolved the prompt.
+    if self.state != SessionState.preActive or not self._has_limit:
+      # Treat an in-flight press as normal if another event resolved the prompt or its limit expired.
       press.cls = _PRESS_NORMAL
       return v_cruise_kph
 
@@ -317,7 +318,7 @@ class CruiseArbiter:
       elif self.state == SessionState.preActive:
         # a press resolves the prompt (above); the ICBM servo may walk the dash through the
         # limit for a curve meanwhile, which confirms nothing
-        if self.pre_active_timer <= 0:
+        if self.pre_active_timer <= 0 or not self._has_limit:
           self._set_state(SessionState.inactive)
 
       elif self.state == SessionState.inactive:

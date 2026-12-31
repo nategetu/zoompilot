@@ -22,6 +22,10 @@ SpeedLimitSource = custom.LongitudinalPlanSP.SpeedLimit.Source
 
 ALL_SOURCES = tuple(SpeedLimitSource.schema.enumerants.values())
 
+# m driven on a map limit after the map stops giving one. Bridges short untagged stretches and
+# junctions; past it the limit belongs to a road the car has likely left.
+MAP_LIMIT_HOLD_DIST = 200.
+
 
 class SpeedLimitResolver:
   limit_solutions: dict[custom.LongitudinalPlanSP.SpeedLimit.Source, float]
@@ -86,6 +90,8 @@ class SpeedLimitResolver:
     self.speed_limit_final = 0.
     self.speed_limit_final_last = 0.
     self.speed_limit_offset = 0.
+    self._last_from_map = False
+    self._blank_dist = 0.  # m driven since the last limit
 
   def update_speed_limit_states(self) -> None:
     self.speed_limit_final = self.speed_limit + self.speed_limit_offset
@@ -93,6 +99,14 @@ class SpeedLimitResolver:
     if self.speed_limit > 0.:
       self.speed_limit_last = self.speed_limit
       self.speed_limit_final_last = self.speed_limit_final
+      self._last_from_map = self.source == SpeedLimitSource.map
+      self._blank_dist = 0.
+    elif self._last_from_map and self.speed_limit_last > 0.:
+      # by distance, not time, so waiting at a light does not drop the limit
+      self._blank_dist += max(0., self.v_ego) * DT_MDL
+      if self._blank_dist > MAP_LIMIT_HOLD_DIST:
+        self.speed_limit_last = 0.
+        self.speed_limit_final_last = 0.
 
   @property
   def speed_limit_valid(self) -> bool:
