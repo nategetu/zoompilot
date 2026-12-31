@@ -108,6 +108,7 @@ _services: dict[str, tuple] = {
   "livestreamNarrowRoadEncodeData": (False, 20., None, QueueSize.MEDIUM),
   "livestreamCabinEncodeData": (False, 20., None, QueueSize.MEDIUM),
   "customReservedRawData0": (True, 0.),
+  "customReserved11": (True, 2., 1),  # speed limit sign readings (sign_reader), sent only where it is installed
   "customReserved18": (False, 2.),  # vehicle page readings, sent only while the page is open
   "customReserved19": (True, 4., 1),  # liveTorqueParametersSP, published by torqued_ext
 }

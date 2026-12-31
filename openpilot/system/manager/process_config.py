@@ -13,6 +13,7 @@ from openpilot.sunnypilot.mapd.mapd_manager import MAPD_PATH
 
 from openpilot.sunnypilot.models.helpers import get_active_model_runner
 from openpilot.sunnypilot.sunnylink.utils import sunnylink_need_register, sunnylink_ready, use_sunnylink_uploader
+from openpilot.sunnypilot.sign_reader import reader_installed
 from openpilot.sunnypilot.system.manager.processes import extend_procs
 
 WEBCAM = os.getenv("USE_WEBCAM") is not None
@@ -189,6 +190,7 @@ procs += [
   NativeProcess("mapd", Paths.mapd_root(), ["bash", "-c", f"{MAPD_PATH} > /dev/null 2>&1"], mapd_ready),
   PythonProcess("mapd_manager", "openpilot.sunnypilot.mapd.mapd_manager", always_run),
 
+  PythonProcess("signreaderd", "openpilot.sunnypilot.sign_reader.signreaderd", only_onroad, enabled=reader_installed()),
   PythonProcess("gps_fuser", "openpilot.sunnypilot.selfdrive.locationd.gps_fuser", only_onroad),
 ]
 procs = extend_procs(procs)

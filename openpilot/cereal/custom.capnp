@@ -502,7 +502,14 @@ struct GpsLocationSP @0xcb9fd56c7057593a {
   fused @8 :Bool;  # false while passing the raw fix through
 }
 
+# zoompilot: speed limit signs read from the road camera (sunnypilot/sign_reader). Display only.
 struct CustomReserved11 @0xc2243c65e0340384 {
+  shownMph @0 :UInt8;          # what the screen shows, 0 for none
+  readMph @1 :UInt8;           # this look's reading, 0 for none
+  readConfidence @2 :Float32;
+  frameId @3 :UInt32;          # narrow road camera frame, 0 when no look was taken
+  holdDistance @4 :Float32;    # m driven since the shown sign was last read
+  executionTime @5 :Float32;   # s
 }
 
 struct CustomReserved12 @0x9ccdc8676701b412 {
